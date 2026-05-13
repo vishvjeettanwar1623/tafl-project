@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TAFL — Theory of Automata & Formal Languages</title>
+    <meta name="description" content="Interactive tools for Context-Free Grammars and Regular Grammars — story generation, derivation trees, and grammar conversion.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+
+    <!-- ─── Navbar ──────────────────────────────────────────────────────── -->
+    <nav class="navbar" id="navbar">
+      <a href="#story-generator" class="nav-brand">
+        <span class="nav-logo">λ</span>
+        <span class="nav-title">TAFL<span class="nav-title-dot">.</span></span>
+      </a>
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="nav-links">
+        <a href="#story-generator" class="nav-link active" data-page="story-generator">CFG Story Generator</a>
+        <a href="#rg-to-cfg" class="nav-link" data-page="rg-to-cfg">RG → CFG</a>
+        <a href="#cfg-to-rg" class="nav-link" data-page="cfg-to-rg">CFG → RG</a>
+      </div>
+    </nav>
+
+    <div class="app-container">
+
+      <!-- ─── Page: CFG Story Generator ───────────────────────────────── -->
+      <section class="page active" id="page-story-generator">
+        <header class="page-header">
+          <h1><span class="highlight">CFG</span> Story Generator</h1>
+          <p>A Mad Libs-style engine powered by a real Context-Free Grammar</p>
+        </header>
+
+        <main class="panels-container">
+          <!-- Left Panel: Grammar Rules -->
+          <section class="panel glass-panel left-panel">
+            <div class="panel-header">
+              <h2>Grammar Rules</h2>
+              <div class="badge">CFG</div>
+            </div>
+            <div class="panel-content rules-content" id="grammar-rules-container">
+              <!-- Rules will be injected here -->
+            </div>
+          </section>
+
+          <!-- Center Panel: Generated Story -->
+          <section class="panel glass-panel center-panel">
+            <div class="panel-header">
+              <h2>Generated Story</h2>
+              <div class="badge glow">Output</div>
+            </div>
+            <div class="panel-content story-content">
+              <div id="story-display" class="story-display">
+                <!-- Story sentences go here -->
+              </div>
+              <button id="generate-btn" class="generate-btn">
+                <span class="btn-text">Generate New Story</span>
+                <span class="btn-glow"></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Right Panel: Derivation Trace -->
+          <section class="panel glass-panel right-panel">
+            <div class="panel-header">
+              <h2>Derivation Trace</h2>
+              <div class="badge">Leftmost</div>
+            </div>
+            <div class="panel-content trace-content" id="derivation-trace-container">
+              <!-- Trace steps will be injected here -->
+            </div>
+          </section>
+        </main>
+
+        <!-- Theory Section -->
+        <section class="theory-section">
+          <button class="accordion-btn" id="theory-toggle">
+            <h3>Why CFGs are more powerful than Regular Grammars</h3>
+            <span class="chevron">▼</span>
+          </button>
+          <div class="accordion-content" id="theory-content">
+            <div class="theory-text">
+              <h4>Formal Definition</h4>
+              <p>A Context-Free Grammar is defined as a 4-tuple <strong>G = (V, Σ, R, S)</strong>, where:</p>
+              <ul>
+                <li><strong>V</strong>: A finite set of variables (non-terminals, e.g., <code>&lt;NP&gt;</code>, <code>&lt;VP&gt;</code>).</li>
+                <li><strong>Σ</strong>: A finite set of terminal symbols, disjoint from V (e.g., words like <code>"dragon"</code>, <code>"enormous"</code>).</li>
+                <li><strong>R</strong>: A finite set of production rules of the form A → α, where A ∈ V and α ∈ (V ∪ Σ)*.</li>
+                <li><strong>S</strong>: The start variable (S ∈ V), in this case <code>&lt;STORY&gt;</code>.</li>
+              </ul>
+
+              <h4>Recursive Rules and Nested Structures</h4>
+              <p>Unlike regular expressions and deterministic finite automata (DFAs), which can only track limited state, a CFG can handle arbitrary nesting using <em>recursive rules</em>. This is possible because CFGs utilize an implicit stack (pushdown automaton) during parsing or generation.</p>
+
+              <h4>Concrete Example</h4>
+              <div class="example-box">
+                <code>&lt;NP&gt; → &lt;ADJ&gt; &lt;NP&gt;</code>
+              </div>
+              <p>This rule says a Noun Phrase can be an Adjective followed by another Noun Phrase. Because the rule refers to itself, it can generate arbitrarily deep nesting, such as: <em>"enormous suspicious glittery caffeinated grumpy wizard"</em>. No DFA can recognize perfectly nested recursive structures of arbitrary depth because it only has a finite number of states and cannot count or remember how deep it is.</p>
+
+              <h4>The Pumping Lemma Argument</h4>
+              <p>In plain language, the Pumping Lemma for Regular Languages states that any sufficiently long string in a regular language must contain a repeating section (a "pump") that can be repeated any number of times while staying in the language. However, if we demand balanced nesting (like matching an exact number of adjectives to a specific structural requirement, or the classic a<sup>n</sup>b<sup>n</sup> problem), a regular grammar fails. A finite automaton simply runs out of states and "forgets" the count. CFGs, however, trivially solve this by expanding outward symmetrically or recursively (e.g., <code>A → a A b | ε</code>).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Derivation Tree -->
+        <section class="tree-section">
+          <div class="panel-header center-text">
+            <h2>Derivation Tree</h2>
+            <p class="subtitle">Visualizing the syntactic structure of the first generated sentence</p>
+          </div>
+          <div class="tree-container" id="tree-container">
+            <!-- SVG Tree will be injected here -->
+          </div>
+        </section>
+      </section>
+
+      <!-- ─── Page: RG → CFG ──────────────────────────────────────────── -->
+      <section class="page" id="page-rg-to-cfg">
+        <header class="page-header">
+          <h1>Regular Grammar → <span class="highlight">CFG</span></h1>
+          <p>Convert any right-linear or left-linear regular grammar into an equivalent Context-Free Grammar</p>
+        </header>
+
+        <div class="converter-page">
+          <div class="gc-input-area">
+            <div class="gc-input-header">
+              <label for="gc-rg-input">Enter Regular Grammar rules (one per line)</label>
+              <button class="gc-example-btn" id="gc-rg-example">Load Example</button>
+            </div>
+            <div class="gc-editor-wrap">
+              <div class="gc-highlight-overlay" id="gc-rg-highlight" aria-hidden="true"></div>
+              <textarea id="gc-rg-input" class="gc-textarea" spellcheck="false" placeholder="S → aA&#10;A → bB&#10;A → b&#10;B → aA&#10;B → a&#10;&#10;Type 'eps' or 'epsilon' for ε"></textarea>
+            </div>
+            <div class="gc-btn-row">
+              <button class="gc-convert-btn" id="gc-rg-convert"><span class="btn-text">Convert to CFG</span><span class="btn-glow"></span></button>
+              <button class="gc-reset-btn" id="gc-rg-reset">Reset</button>
+            </div>
+          </div>
+          <div class="gc-output-area" id="gc-rg-output">
+            <!-- Output injected by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Page: CFG → RG ──────────────────────────────────────────── -->
+      <section class="page" id="page-cfg-to-rg">
+        <header class="page-header">
+          <h1><span class="highlight">CFG</span> → Regular Grammar</h1>
+          <p>Check if a Context-Free Grammar is regular-convertible and transform it into a Regular Grammar</p>
+        </header>
+
+        <div class="converter-page">
+          <div class="gc-input-area">
+            <div class="gc-input-header">
+              <label for="gc-cfg-input">Enter CFG production rules (one per line)</label>
+              <button class="gc-example-btn" id="gc-cfg-example">Load Example</button>
+            </div>
+            <div class="gc-editor-wrap">
+              <div class="gc-highlight-overlay" id="gc-cfg-highlight" aria-hidden="true"></div>
+              <textarea id="gc-cfg-input" class="gc-textarea" spellcheck="false" placeholder="S → aB&#10;B → bC&#10;C → c&#10;&#10;Type 'eps' or 'epsilon' for ε"></textarea>
+            </div>
+            <div class="gc-btn-row">
+              <button class="gc-convert-btn" id="gc-cfg-convert"><span class="btn-text">Convert to Regular Grammar</span><span class="btn-glow"></span></button>
+              <button class="gc-reset-btn" id="gc-cfg-reset">Reset</button>
+            </div>
+          </div>
+          <div class="gc-output-area" id="gc-cfg-output">
+            <!-- Output injected by JS -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+    
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
